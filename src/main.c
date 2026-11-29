@@ -24,6 +24,8 @@ typedef struct {
 
 static const command_entry COMMANDS[] = {
     { "info", cmd_info },
+    { "cd",   cmd_cd },
+    { "ls",   cmd_ls },
 };
 
 #define NUM_COMMANDS (sizeof(COMMANDS) / sizeof(COMMANDS[0]))
