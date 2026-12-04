@@ -105,6 +105,15 @@ uint32_t fat_get(const fs_t *fs, uint32_t cluster);
 int fat_set(fs_t *fs, uint32_t cluster, uint32_t value);
 int is_end_of_chain(uint32_t value);
 
+/*
+ * Finds the first free cluster, marks it end-of-chain in every FAT and
+ * zero-fills its data. Returns the cluster number, or 0 if the disk is full.
+ */
+uint32_t fat_alloc_cluster(fs_t *fs);
+
+/* The index-th cluster of a chain (0 = first), or FAT_EOC if it is shorter */
+uint32_t chain_cluster_at(const fs_t *fs, uint32_t first_cluster, uint32_t index);
+
 /* Directory entry fields (fat32.c) */
 uint32_t entry_first_cluster(const dir_entry_t *entry);
 void entry_set_first_cluster(dir_entry_t *entry, uint32_t cluster);

@@ -26,6 +26,13 @@ static const command_entry COMMANDS[] = {
     { "info", cmd_info },
     { "cd",   cmd_cd },
     { "ls",   cmd_ls },
+    { "mkdir", cmd_mkdir },
+    { "creat", cmd_creat },
+    { "open", cmd_open },
+    { "close", cmd_close },
+    { "lsof", cmd_lsof },
+    { "lseek", cmd_lseek },
+    { "read", cmd_read },
 };
 
 #define NUM_COMMANDS (sizeof(COMMANDS) / sizeof(COMMANDS[0]))

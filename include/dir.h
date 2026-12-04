@@ -29,6 +29,20 @@ int dir_iterate(const fs_t *fs, uint32_t dir_cluster, dir_visit_fn visit, void *
 int dir_find(const fs_t *fs, uint32_t dir_cluster, const uint8_t name[11],
              dir_slot_t *out);
 
+/*
+ * Writes a new entry into the first free slot of a directory. When every
+ * cluster is full, allocates one more and chains it onto the directory.
+ * Stores where the entry landed in out_offset (may be NULL). Returns 0 on success.
+ */
+int dir_add_entry(fs_t *fs, uint32_t dir_cluster, const dir_entry_t *entry,
+                  long *out_offset);
+
+/* Overwrites the entry stored at offset. Returns 0 on success. */
+int dir_write_entry(fs_t *fs, long offset, const dir_entry_t *entry);
+
+/* True when name is a legal new file or directory name (1 to 8 chars) */
+int valid_new_name(const char *name);
+
 /* Turns user input like "red" into the stored form "RED        " */
 void format_name(const char *input, uint8_t out[11]);
 

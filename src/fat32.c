@@ -127,6 +127,52 @@ int is_end_of_chain(uint32_t value)
     return (value & FAT_ENTRY_MASK) >= FAT_EOC_MIN;
 }
 
+uint32_t fat_alloc_cluster(fs_t *fs)
+{
+    uint8_t zeros[512] = { 0 };
+    uint32_t last = fs->data_clusters + 1;  /* highest valid cluster number */
+    uint32_t cluster;
+
+    for (cluster = 2; cluster <= last; cluster++) {
+        uint32_t written = 0;
+
+        if (fat_get(fs, cluster) != FAT_FREE)
+            continue;
+        if (fat_set(fs, cluster, FAT_EOC) != 0)
+            return 0;
+
+        /* Stale bytes from an old file would look like directory entries */
+        fseek(fs->img, cluster_to_offset(fs, cluster), SEEK_SET);
+        while (written < fs->bytes_per_cluster) {
+            uint32_t chunk = fs->bytes_per_cluster - written;
+
+            if (chunk > sizeof(zeros))
+                chunk = sizeof(zeros);
+            fwrite(zeros, 1, chunk, fs->img);
+            written += chunk;
+        }
+        fflush(fs->img);
+        return cluster;
+    }
+    return 0;
+}
+
+uint32_t chain_cluster_at(const fs_t *fs, uint32_t first_cluster, uint32_t index)
+{
+    uint32_t cluster = first_cluster;
+
+    if (cluster < 2)
+        return FAT_EOC;
+
+    while (index > 0) {
+        cluster = fat_get(fs, cluster);
+        if (is_end_of_chain(cluster) || cluster < 2)
+            return FAT_EOC;
+        index--;
+    }
+    return cluster;
+}
+
 /* A directory entry splits its first cluster into high and low halves */
 uint32_t entry_first_cluster(const dir_entry_t *entry)
 {

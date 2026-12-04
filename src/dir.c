@@ -68,6 +68,81 @@ int dir_find(const fs_t *fs, uint32_t dir_cluster, const uint8_t name[11],
     return dir_iterate(fs, dir_cluster, match_name, &find) == 1 ? 0 : -1;
 }
 
+int dir_write_entry(fs_t *fs, long offset, const dir_entry_t *entry)
+{
+    fseek(fs->img, offset, SEEK_SET);
+    if (fwrite(entry, sizeof(dir_entry_t), 1, fs->img) != 1)
+        return -1;
+    fflush(fs->img);
+    return 0;
+}
+
+int dir_add_entry(fs_t *fs, uint32_t dir_cluster, const dir_entry_t *entry,
+                  long *out_offset)
+{
+    uint32_t cluster = resolve_dir_cluster(fs, dir_cluster);
+    uint32_t entries_per_cluster = fs->bytes_per_cluster / sizeof(dir_entry_t);
+    uint32_t clusters_seen = 0;
+    uint32_t last = cluster;
+    uint32_t added;
+    long offset;
+
+    /* Reuse the first deleted (0xE5) or never-used (0x00) slot */
+    while (!is_end_of_chain(cluster) && cluster >= 2
+           && clusters_seen++ <= fs->data_clusters) {
+        long base = cluster_to_offset(fs, cluster);
+        uint32_t i;
+
+        for (i = 0; i < entries_per_cluster; i++) {
+            uint8_t first = 0;
+
+            offset = base + (long)i * sizeof(dir_entry_t);
+            fseek(fs->img, offset, SEEK_SET);
+            if (fread(&first, 1, 1, fs->img) != 1)
+                return -1;
+
+            if (first == DIR_ENTRY_FREE || first == DIR_ENTRY_END) {
+                if (out_offset != NULL)
+                    *out_offset = offset;
+                return dir_write_entry(fs, offset, entry);
+            }
+        }
+
+        last = cluster;
+        cluster = fat_get(fs, cluster);
+    }
+
+    /* Directory is full: grow it by one zeroed cluster */
+    added = fat_alloc_cluster(fs);
+    if (added == 0)
+        return -1;
+    if (fat_set(fs, last, added) != 0)
+        return -1;
+
+    offset = cluster_to_offset(fs, added);
+    if (out_offset != NULL)
+        *out_offset = offset;
+    return dir_write_entry(fs, offset, entry);
+}
+
+int valid_new_name(const char *name)
+{
+    const char *bad = "\"*+,./:;<=>?[\\]| ";
+    size_t len = strlen(name);
+    size_t i;
+
+    if (len == 0 || len > 8)
+        return 0;
+
+    for (i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)name[i];
+
+        if (c < 0x20 || c > 0x7E || strchr(bad, c) != NULL)
+            return 0;
+    }
+    return 1;
+}
+
 void format_name(const char *input, uint8_t out[11])
 {
     size_t i;

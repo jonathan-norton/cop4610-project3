@@ -9,3 +9,14 @@ void cmd_info(fs_t *fs, tokenlist *tokens);
 /* Part 2: Navigation */
 void cmd_cd(fs_t *fs, tokenlist *tokens);
 void cmd_ls(fs_t *fs, tokenlist *tokens);
+
+/* Part 3: Create */
+void cmd_mkdir(fs_t *fs, tokenlist *tokens);
+void cmd_creat(fs_t *fs, tokenlist *tokens);
+
+/* Part 4: Read */
+void cmd_open(fs_t *fs, tokenlist *tokens);
+void cmd_close(fs_t *fs, tokenlist *tokens);
+void cmd_lsof(fs_t *fs, tokenlist *tokens);
+void cmd_lseek(fs_t *fs, tokenlist *tokens);
+void cmd_read(fs_t *fs, tokenlist *tokens);
