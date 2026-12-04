@@ -157,6 +157,24 @@ uint32_t fat_alloc_cluster(fs_t *fs)
     return 0;
 }
 
+uint32_t fat_free_chain(fs_t *fs, uint32_t first_cluster)
+{
+    uint32_t cluster = first_cluster;
+    uint32_t freed = 0;
+
+    /* Save the next link before clearing the current one, or the chain is lost */
+    while (cluster >= 2 && !is_end_of_chain(cluster) && freed <= fs->data_clusters) {
+        uint32_t next = fat_get(fs, cluster);
+
+        if (next == FAT_FREE)
+            break;      /* already free: chain is damaged, stop rather than wander */
+        fat_set(fs, cluster, FAT_FREE);
+        freed++;
+        cluster = next;
+    }
+    return freed;
+}
+
 uint32_t chain_cluster_at(const fs_t *fs, uint32_t first_cluster, uint32_t index)
 {
     uint32_t cluster = first_cluster;

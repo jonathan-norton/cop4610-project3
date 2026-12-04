@@ -114,6 +114,9 @@ int is_end_of_chain(uint32_t value);
  */
 uint32_t fat_alloc_cluster(fs_t *fs);
 
+/* Marks every cluster in a chain free, in every FAT. Returns clusters freed. */
+uint32_t fat_free_chain(fs_t *fs, uint32_t first_cluster);
+
 /* The index-th cluster of a chain (0 = first), or FAT_EOC if it is shorter */
 uint32_t chain_cluster_at(const fs_t *fs, uint32_t first_cluster, uint32_t index);
 

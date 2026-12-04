@@ -35,6 +35,8 @@ static const command_entry COMMANDS[] = {
     { "read", cmd_read },
     { "write", cmd_write },
     { "mv",   cmd_mv },
+    { "rm",   cmd_rm },
+    { "rmdir", cmd_rmdir },
 };
 
 #define NUM_COMMANDS (sizeof(COMMANDS) / sizeof(COMMANDS[0]))

@@ -24,3 +24,7 @@ void cmd_read(fs_t *fs, tokenlist *tokens);
 /* Part 5: Update */
 void cmd_write(fs_t *fs, tokenlist *tokens);
 void cmd_mv(fs_t *fs, tokenlist *tokens);
+
+/* Part 6: Delete */
+void cmd_rm(fs_t *fs, tokenlist *tokens);
+void cmd_rmdir(fs_t *fs, tokenlist *tokens);
