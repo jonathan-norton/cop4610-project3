@@ -11,27 +11,35 @@ A user-space shell utility written in C that mounts a FAT32 file system image an
 
 ### Part 1: Mounting the Image
 - **Responsibilities**: Open the image given on the command line, read the boot sector, and compute where the FATs and data region begin. Provide the shell prompt, the `info` command, and `exit`.
-- **Assigned to**: [Jonathan to fill in]
+- **Assigned to**: Jonathan Norton
 
 ### Part 2: Navigation
 - **Responsibilities**: Track the current working directory. `cd` moves into a directory or back with `..`, and `ls` lists every entry in the current directory, following its cluster chain.
-- **Assigned to**: [Jonathan to fill in]
+- **Assigned to**: Jonathan Norton
 
 ### Part 3: Create
 - **Responsibilities**: `creat` adds an empty file and `mkdir` adds a directory with its own `.` and `..` entries. Both find free clusters and grow a directory by one cluster when it is full.
-- **Assigned to**: [Jonathan to fill in]
+- **Assigned to**: Jonathan Norton
 
 ### Part 4: Read
 - **Responsibilities**: Maintain an open file table of up to 10 files. `open`, `close`, and `lsof` manage the table, `lseek` sets a file's offset, and `read` prints bytes starting at the offset.
-- **Assigned to**: [Jonathan to fill in]
+- **Assigned to**: Jonathan Norton
 
 ### Part 5: Update
 - **Responsibilities**: `write` writes a quoted string at the file's offset, allocating clusters and growing the file as needed. `mv` renames a file or directory, or moves it into another directory.
-- **Assigned to**: [Jonathan to fill in]
+- **Assigned to**: Jonathan Norton
 
 ### Part 6: Delete
 - **Responsibilities**: `rm` deletes a closed file and frees its clusters. `rmdir` deletes an empty directory and frees its clusters.
-- **Assigned to**: [Jonathan to fill in]
+- **Assigned to**: Jonathan Norton
+
+### Documentation (README)
+- **Responsibilities**: Wrote this README: project description, file listing, build and run instructions, and design considerations.
+- **Assigned to**: Widens Filsaime
+
+### Testing and Review
+- **Responsibilities**: Ran every command against a fresh copy of the image, including the error cases from the spec, and reviewed source comments.
+- **Assigned to**: Don Damier
 
 ## File Listing
 ```
