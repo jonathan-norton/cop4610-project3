@@ -37,5 +37,13 @@ int of_any_open_in_dir(uint32_t dir_cluster);
 /* Re-reads the file's directory entry so size and first cluster are current */
 int of_load_entry(const fs_t *fs, const open_file_t *file, dir_entry_t *entry);
 
+/*
+ * Shared checks for commands that act on an already open file in the
+ * current directory: it exists, is not a directory, is open, and was
+ * opened with need_mode. Prints the error and returns -1 on failure,
+ * otherwise returns the open file table index.
+ */
+int of_lookup_open(const fs_t *fs, const char *arg, int need_mode, const char *verb);
+
 /* Parses a non-negative decimal number. Returns 0 on success. */
 int parse_uint(const char *text, uint32_t *out);

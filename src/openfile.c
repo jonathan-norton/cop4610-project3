@@ -68,3 +68,36 @@ int parse_uint(const char *text, uint32_t *out)
     *out = (uint32_t)value;
     return 0;
 }
+
+/*
+ * Shared checks for commands that act on an already open file in the
+ * current directory. Prints the error and returns -1 on failure,
+ * otherwise returns the open file table index.
+ */
+int of_lookup_open(const fs_t *fs, const char *arg, int need_mode, const char *verb)
+{
+    uint8_t name[11];
+    dir_slot_t slot;
+    int index;
+
+    format_name(arg, name);
+    if (dir_find(fs, fs->cwd_cluster, name, &slot) != 0) {
+        printf("Error: '%s' does not exist\n", arg);
+        return -1;
+    }
+    if (entry_is_directory(&slot.entry)) {
+        printf("Error: '%s' is a directory\n", arg);
+        return -1;
+    }
+
+    index = of_find(fs->cwd_cluster, name);
+    if (index < 0) {
+        printf("Error: '%s' is not open\n", arg);
+        return -1;
+    }
+    if ((of_get(index)->mode & need_mode) != need_mode) {
+        printf("Error: '%s' is not open for %s\n", arg, verb);
+        return -1;
+    }
+    return index;
+}

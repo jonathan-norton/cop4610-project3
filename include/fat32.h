@@ -91,6 +91,9 @@ typedef struct {
     /* Current working directory */
     uint32_t cwd_cluster;
     char cwd_path[MAX_PATH_LEN];    /* "" at root, "RED" or "BLUE/BLUE1" below */
+
+    /* The full line typed by the user; write needs its exact spacing */
+    const char *raw_line;
 } fs_t;
 
 /* Mounting (fat32.c) */

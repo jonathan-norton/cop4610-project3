@@ -20,3 +20,7 @@ void cmd_close(fs_t *fs, tokenlist *tokens);
 void cmd_lsof(fs_t *fs, tokenlist *tokens);
 void cmd_lseek(fs_t *fs, tokenlist *tokens);
 void cmd_read(fs_t *fs, tokenlist *tokens);
+
+/* Part 5: Update */
+void cmd_write(fs_t *fs, tokenlist *tokens);
+void cmd_mv(fs_t *fs, tokenlist *tokens);

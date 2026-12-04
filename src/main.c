@@ -33,6 +33,8 @@ static const command_entry COMMANDS[] = {
     { "lsof", cmd_lsof },
     { "lseek", cmd_lseek },
     { "read", cmd_read },
+    { "write", cmd_write },
+    { "mv",   cmd_mv },
 };
 
 #define NUM_COMMANDS (sizeof(COMMANDS) / sizeof(COMMANDS[0]))
@@ -89,6 +91,7 @@ int main(int argc, char *argv[])
         }
 
         tokens = get_tokens(input);
+        fs.raw_line = input;
         if (tokens->size > 0)
             done = dispatch(&fs, tokens);
 

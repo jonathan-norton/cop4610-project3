@@ -4,39 +4,6 @@
 
 #include <string.h>
 
-/*
- * Shared checks for commands that act on an already open file in the
- * current directory. Prints the error and returns -1 on failure,
- * otherwise returns the open file table index.
- */
-static int lookup_open_file(fs_t *fs, const char *arg, int need_mode, const char *cmd)
-{
-    uint8_t name[11];
-    dir_slot_t slot;
-    int index;
-
-    format_name(arg, name);
-    if (dir_find(fs, fs->cwd_cluster, name, &slot) != 0) {
-        printf("Error: '%s' does not exist\n", arg);
-        return -1;
-    }
-    if (entry_is_directory(&slot.entry)) {
-        printf("Error: '%s' is a directory\n", arg);
-        return -1;
-    }
-
-    index = of_find(fs->cwd_cluster, name);
-    if (index < 0) {
-        printf("Error: '%s' is not open\n", arg);
-        return -1;
-    }
-    if ((of_get(index)->mode & need_mode) != need_mode) {
-        printf("Error: '%s' is not open for %s\n", arg, cmd);
-        return -1;
-    }
-    return index;
-}
-
 /* Converts an open flag to access bits. Returns 0 for an invalid flag. */
 static int flag_to_mode(const char *flag)
 {
@@ -113,7 +80,7 @@ void cmd_close(fs_t *fs, tokenlist *tokens)
         return;
     }
 
-    index = lookup_open_file(fs, tokens->items[1], 0, "close");
+    index = of_lookup_open(fs, tokens->items[1], 0, "close");
     if (index < 0)
         return;
 
@@ -164,7 +131,7 @@ void cmd_lseek(fs_t *fs, tokenlist *tokens)
         return;
     }
 
-    index = lookup_open_file(fs, tokens->items[1], 0, "lseek");
+    index = of_lookup_open(fs, tokens->items[1], 0, "lseek");
     if (index < 0)
         return;
 
@@ -201,7 +168,7 @@ void cmd_read(fs_t *fs, tokenlist *tokens)
         return;
     }
 
-    index = lookup_open_file(fs, tokens->items[1], MODE_READ, "reading");
+    index = of_lookup_open(fs, tokens->items[1], MODE_READ, "reading");
     if (index < 0)
         return;
     file = of_get(index);
